@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;background:#0e1117;color:#e8edf4;font-family:-app
  <span class="t">Knitweb · 3D</span>
  <div class="seg" id="seg"><button data-v="plugins" class="on">Plugins</button><button data-v="begrippen">Begrippen</button><button data-v="live">Live chem-field</button></div>
  <div class="tg"><label class="sw"><input type="checkbox" id="kw" checked><span class="sl"></span></label><label for="kw" style="cursor:pointer">Trefwoorden <b id="kwst">aan</b></label></div>
- <div class="tg"><label for="lang">Taal</label><select id="lang"><option value="en">EN</option><option value="ru">RU</option><option value="zh">中文</option><option value="ar">AR</option></select></div>
+ <div class="tg"><label for="lang">Taal</label><select id="lang"><option value="en">EN</option><option value="ru">RU</option><option value="nl">NL</option><option value="zh">简体中文</option><option value="yue">廣東話（繁體）</option><option value="ar">AR</option></select></div>
  <span class="hint">sleep node · scroll=zoom · klik=centreer · sleep achtergrond=roteer</span>
 </div>
 <div id="panel"><span class="k" id="pk">start</span><h3 id="pt">3D kennisgraaf</h3>
@@ -50,6 +50,7 @@ html,body{margin:0;height:100%;background:#0e1117;color:#e8edf4;font-family:-app
 }
 </script>
 <script type="module">
+import {bind,text,nodeName} from './field-language.js';
 import * as THREE from 'three';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
@@ -57,39 +58,56 @@ import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFa
 // Inline DATA preserved from original file
 var DATA={"plugins":{"nodes":[{"id":"vBank","name":"vBank","color":"#ffd479","val":20,"group":"governance hub","kw":"governance|poll/ranked/liquid|tally|treasury|crowdfunding|quorum|personhood-gated|emission-policy","desc":"governance hub — every domain knitweb is admitted, parameterized & funded via vBank voting"},{"id":"Knitweb","name":"Knitweb","color":"#ffd479","val":12,"group":"substrate","kw":"content-addressed|canonical-CBOR|peer-to-peer|CIDv1|knit/weave|integer-money|Byzantine-resilient|serverless","desc":"the content-addressed P2P Web (CIDv1) — the shared substrate every knitweb rides"},{"id":"Pulse","name":"Pulse","color":"#6aa3d6","val":12,"group":"core","kw":"engine|heartbeat/epoch|secp256k1|Braid·Knit·Fiber|PoUW|gossip-mesh|settlement|pure-Python","desc":"engine / heartbeat — settlement ledger, PoUW-minted PLS, p2p mesh"},{"id":"Lens","name":"Lens","color":"#b07fd0","val":12,"group":"core","kw":"retrieve→distill|provenance-cited|calibrated-confidence|abstention|RLM|MeTTa-inspired|hallucination-gate|PoUW-job","desc":"reasoning lobe — retrieve+distill, provenance-cited, calibrated confidence"},{"id":"Monitor","name":"Monitor","color":"#46c4ad","val":12,"group":"core","kw":"observability|dashboard|health/liveness|explorer|state-root|trustless-verify|metrics|reputation","desc":"observability — health, explorer, trustless state-root"},{"id":"molgang","name":"molgang","color":"#2b7bba","val":8,"group":"Science & knowledge","kw":"chemistry|molecules|reactions|knowledge-graph|multilingual|knit-to-earn|NPC-agents|serverless","desc":"chemistry — molecules & reactions"},{"id":"bioweave","name":"bioweave","color":"#2b7bba","val":10,"group":"Science & knowledge","kw":"biology|taxonomy|species|genomics|phylogeny|ecology|provenance|open-data","desc":"biology & taxonomy of life"},{"id":"theoremgang","name":"theoremgang","color":"#2b7bba","val":8,"group":"Science & knowledge","kw":"mathematics|proofs|theorems|formal-verification|axioms|conjectures","desc":"mathematics — proofs & theorems"}],"links":[{"source":"vBank","target":"Knitweb","rel":"governs","color":"#46526a"},{"source":"Knitweb","target":"Pulse","rel":"powers","color":"#46526a"},{"source":"Knitweb","target":"Lens","rel":"extends","color":"#46526a"},{"source":"Knitweb","target":"Monitor","rel":"observed-by","color":"#46526a"},{"source":"Pulse","target":"molgang","rel":"runs","color":"#46526a"},{"source":"Lens","target":"bioweave","rel":"reasons-over","color":"#46526a"},{"source":"Lens","target":"theoremgang","rel":"reasons-over","color":"#46526a"}]},"begrippen":{"nodes":[{"id":"water","name":"water","color":"#2b7bba","val":8,"group":"molecule","kw":"H2O|polair|vloeistof","desc":"water (H2O)"},{"id":"zuurstof","name":"zuurstof","color":"#6aa3d6","val":10,"group":"element","kw":"O|niet-metaal|gas","desc":"zuurstof (O)"},{"id":"waterstof","name":"waterstof","color":"#6aa3d6","val":10,"group":"element","kw":"H|niet-metaal|gas","desc":"waterstof (H)"}],"links":[{"source":"water","target":"zuurstof","rel":"contains","color":"#46526a"},{"source":"water","target":"waterstof","rel":"contains","color":"#46526a"}]}};
 
-function nm(n){return (n&&n.ml&&n.ml[LANG])||(n&&n.name)||'';}
+function nm(n){return nodeName(n);}
 var REL_I18N={"part-of":{"en":"part of","ru":"часть","zh":"部分","ar":"جزء من"},"is-a":{"en":"is a","ru":"это","zh":"是一种","ar":"هو"},"measured-by":{"en":"measured by","ru":"измеряется","zh":"由…测量","ar":"يُقاس بـ"},"example-of":{"en":"example of","ru":"пример","zh":"例子","ar":"مثال على"},"produces":{"en":"produces","ru":"производит","zh":"产生","ar":"يُنتج"},"reacts-with":{"en":"reacts with","ru":"реагирует с","zh":"与…反应","ar":"يتفاعل مع"},"produced-by":{"en":"produced by","ru":"производится","zh":"由…产生","ar":"يُنتَج بواسطة"},"contains":{"en":"contains","ru":"содержит","zh":"包含","ar":"يحتوي على"},"catalyzes-formation-of":{"en":"catalyzes formation of","ru":"катализирует образование","zh":"催化生成","ar":"يحفز تكوين"}};
-function rl(r){var t=REL_I18N[r];return (t&&t[LANG])||r||'';}
-function lc(x){return (x&&x.name)?nm(x):x;}
+function rl(r){var t=REL_I18N[r];return text(r)!==r?text(r):(t&&t[LANG])||r||'';}
+function lc(x){if(x&&typeof x==='object')return nm(x);const n=DATA[cur]?.nodes.find(v=>v.id===x);return n?nm(n):text(String(x));}
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
-function chips(t,kw,sep){if(!kw)return '';return '<div class="kwt">'+t+'</div><div class="chips">'+kw.split(sep||'|').map(function(k){return '<span class="chip">'+esc(k)+'</span>';}).join('')+'</div>';}
+function chips(t,kw,sep){if(!kw)return '';return '<div class="kwt">'+esc(text(t))+'</div><div class="chips">'+kw.split(sep||'|').map(function(k){return '<span class="chip">'+esc(text(k))+'</span>';}).join('')+'</div>';}
 
-var LANG='en',KWON=true,Graph=null,cur='plugins';
+var lastLink=null,liveInfo=null,LANG='en',KWON=true,Graph=null,cur='plugins';
 var pk=document.getElementById('pk'),pt=document.getElementById('pt'),pp=document.getElementById('pp');
-function showNode(n){if(!n)return;window._lastNode=n;pk.textContent=n.group;pt.textContent=nm(n);var body=esc(n.desc);if(KWON&&n.kw)body+=chips('steekwoorden',n.kw);if(KWON&&n.ml){var L=['en','ru','zh','ar'].filter(function(k){return n.ml[k];}).map(function(k){return k+': '+n.ml[k];}).join('|');body+=chips('talen',L);}pp.innerHTML=body;}
-function showLink(l){if(!l)return;var a=lc(l.source),b=lc(l.target);pk.textContent='relatie';pt.textContent=a+'  '+(l.rel?'·':'')+'  '+b;pp.innerHTML='<b style="color:#ffd479">'+esc(rl(l.rel))+'</b>'+(l.phrase?' — '+esc(l.phrase):'');}
+function showNode(n){if(!n)return;lastLink=null;window._lastNode=n;pk.textContent=text(n.group);pt.textContent=nm(n);var body=esc(text(n.desc));if(KWON&&n.kw)body+=chips('steekwoorden',n.kw);pp.innerHTML=body;}
+function showLink(l){if(!l)return;var a=lc(l.source),b=lc(l.target);lastLink=l;window._lastNode=null;pk.textContent=text('relatie');pt.textContent=a+'  '+(l.rel?'·':'')+'  '+b;pp.innerHTML='<b style="color:#ffd479">'+esc(rl(l.rel))+'</b>'+(l.phrase?' — '+esc(text(l.phrase)):'');}
 function authColor(by){var h=0,s=String(by||'?');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return 'hsl('+h+',55%,58%)';}
-function setView(v){cur=v;[].forEach.call(document.querySelectorAll('#seg button'),function(b){b.className=b.dataset.v===v?'on':'';});if(Graph&&DATA[v]){Graph.graphData(DATA[v]);setTimeout(function(){try{Graph.zoomToFit(700,55);}catch(e){}},350);}}
+function refreshPanel(){
+ if(window._lastNode)return showNode(window._lastNode);
+ if(lastLink)return showLink(lastLink);
+ if(cur==='live'&&liveInfo){
+  pk.textContent=text('Live chem-field');pt.textContent=text('3D kennisgraaf');
+  pp.textContent=liveInfo.n+' '+text('concepten')+' · '+liveInfo.e+' '+text('links')+' · '+text('via')+' '+text(liveInfo.via);return;
+ }
+ pk.textContent=text('start');pt.textContent=text('3D kennisgraaf');pp.innerHTML=initialHelp;
+ const w=document.createTreeWalker(pp,NodeFilter.SHOW_TEXT);
+ while(w.nextNode()){const t=w.currentNode;t.data=t.data.replace(t.data.trim(),text(t.data.trim()))}
+}
+const initialHelp=pp.innerHTML;
+function setView(v){cur=v;lastLink=null;window._lastNode=null;refreshPanel();[].forEach.call(document.querySelectorAll('#seg button'),function(b){b.className=b.dataset.v===v?'on':'';});if(Graph&&DATA[v]){Graph.graphData(DATA[v]);setTimeout(function(){try{Graph.zoomToFit(700,55);}catch(e){}},350);}}
 // P2P bootstrap: the chem-field is pulled from the first reachable node, then the
 // same-origin snapshot. The peer nodes are OPERATOR-CONFIGURED in config.js
 // (window.MOLGANG_PEERS + window.MOLGANG_GRAPH_ENDPOINTS) — no host is hard-coded here.
 // A molgang-served node sends CORS, so cross-origin retrieval between nodes works.
 var P2P_NODES=(Array.isArray(window.MOLGANG_PEERS)&&window.MOLGANG_PEERS.length)?window.MOLGANG_PEERS:[];
 var P2P_LABEL=P2P_NODES.length?' (P2P: '+P2P_NODES.map(function(n){return esc(n.name);}).join(' · ')+')':'';
-function loadLive(){pp.innerHTML='live chem-field laden…'+P2P_LABEL;var cfg=window.MOLGANG_GRAPH_ENDPOINTS;var paths=(Array.isArray(cfg)&&cfg.length?cfg:['explorer-graph.json','molgang/explorer-graph.json','/molgang/explorer-graph.json']).slice();
- (function tryp(i){if(i>=paths.length){pp.innerHTML='&#9888; geen explorer-graph.json gevonden (live chem-field niet beschikbaar hier)';return;}
+function loadLive(){pp.innerHTML=esc(text('live chem-field laden…'))+P2P_LABEL;var cfg=window.MOLGANG_GRAPH_ENDPOINTS;var paths=(Array.isArray(cfg)&&cfg.length?cfg:['explorer-graph.json','molgang/explorer-graph.json','/molgang/explorer-graph.json']).slice();
+ (function tryp(i){if(i>=paths.length){pp.textContent=text('⚠ geen explorer-graph.json gevonden (live chem-field niet beschikbaar hier)');return;}
   fetch(paths[i]).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
    var deg={};(d.edges||[]).forEach(function(e){deg[e.s]=(deg[e.s]||0)+1;deg[e.t]=(deg[e.t]||0)+1;});
-   var nodes=(d.nodes||[]).map(function(n){return {id:n.id,name:n.lab||n.id,color:authColor(n.by),val:3+Math.min(deg[n.id]||0,9),group:'chem-concept · by '+(n.by||'?'),desc:n.def||'',ml:n.ml};});
+   var nodes=(d.nodes||[]).map(function(n){return {id:n.id,name:n.lab||n.label||n.name||n.id,kw:n.kw||(Array.isArray(n.tags)?n.tags.join("|"):""),color:authColor(n.by),val:3+Math.min(deg[n.id]||0,9),group:'chem-concept · '+(n.by||n.kind||n.group||'?'),desc:n.def||n.desc||'',ml:n.ml};});
    var ids={};nodes.forEach(function(n){ids[n.id]=1;});
-   var links=(d.edges||[]).filter(function(e){return ids[e.s]&&ids[e.t];}).map(function(e){return {source:e.s,target:e.t,rel:e.r,color:'#46526a'};});
+   var links=(d.edges||[]).filter(function(e){return ids[e.s]&&ids[e.t];}).map(function(e){return {source:e.s,target:e.t,rel:e.r,phrase:e.phrase,color:'#46526a'};});
    var src=paths[i];var via=/^https?:\/\//.test(src)?src.split('/')[2]:'local snapshot';
-   DATA.live={nodes:nodes,links:links};setView('live');pp.innerHTML='live chem-field ✓ — '+nodes.length+' concepten · '+links.length+' links · via <b>'+esc(via)+'</b>'+P2P_LABEL+(d.name?' — '+esc(d.name):'');
-   if(window._focusId){setTimeout(function(){var fn=(Graph.graphData().nodes||[]).filter(function(x){return x.id===window._focusId||x.name===window._focusId;})[0];if(fn){var dd=140,r=1+dd/Math.hypot(fn.x||1,fn.y||1,fn.z||1);Graph.cameraPosition({x:(fn.x||0)*r,y:(fn.y||0)*r,z:(fn.z||0)*r||dd},fn,1500);showNode(fn);}},1400);}
+   DATA.live={nodes:nodes,links:links};liveInfo={n:nodes.length,e:links.length,via:via};setView('live');
+   if(window._focusId){setTimeout(function(){var fn=(Graph.graphData().nodes||[]).filter(function(x){return x.id===window._focusId||x.name===window._focusId||nm(x)===window._focusId;})[0];if(fn){var dd=140,r=1+dd/Math.hypot(fn.x||1,fn.y||1,fn.z||1);Graph.cameraPosition({x:(fn.x||0)*r,y:(fn.y||0)*r,z:(fn.z||0)*r||dd},fn,1500);showNode(fn);}},1400);}
   }).catch(function(){tryp(i+1);});})(0);}
 
-document.getElementById('kw').addEventListener('change',function(){KWON=this.checked;var st=document.getElementById('kwst');if(st)st.textContent=KWON?'aan':'uit';if(window._lastNode)showNode(window._lastNode);});
-document.getElementById('lang').addEventListener('change',function(){LANG=this.value;if(window._lastNode)showNode(window._lastNode);});
+document.getElementById('kw').addEventListener('change',function(){KWON=this.checked;var st=document.getElementById('kwst');if(st)st.textContent=text(KWON?'aan':'uit');if(window._lastNode)showNode(window._lastNode);});
+bind(function(l){
+ LANG=l;document.getElementById('kwst').textContent=text(KWON?'aan':'uit');
+ const vr=document.getElementById('enter-vr');if(vr&&vr.dataset.off)vr.textContent=text('VR niet beschikbaar');
+ refreshPanel();
+ if(Graph){Graph.nodeLabel(Graph.nodeLabel());Graph.linkLabel(Graph.linkLabel());}
+});
 [].forEach.call(document.querySelectorAll('#seg button'),function(b){b.addEventListener('click',function(){var v=b.dataset.v;if(v==='live'&&!DATA.live){loadLive();}else{setView(v);}});});
 
 // WebXR state
@@ -272,13 +290,13 @@ function onSqueezeEnd(e){
 }
 
 function initGraph(){
-  if(typeof ForceGraph3D==='undefined'){pp.innerHTML='&#9888; 3d-force-graph niet geladen';return;}
+  if(typeof ForceGraph3D==='undefined'){pp.textContent=text('⚠ 3d-force-graph niet geladen');return;}
   var el=document.getElementById('graph');
   Graph=ForceGraph3D()(el).width(window.innerWidth).height(window.innerHeight).backgroundColor('#0e1117').graphData(DATA.plugins)
     .nodeColor(function(n){return n.color;}).nodeVal(function(n){return n.val;}).nodeOpacity(0.95).nodeResolution(16)
     .nodeLabel(function(n){return '<b>'+esc(nm(n))+'</b>';})
     .linkColor(function(l){return l.color;}).linkOpacity(0.5).linkWidth(0.9).linkHoverPrecision(10)
-    .linkLabel(function(l){return l.rel?('<b style="color:#ffd479">'+esc(rl(l.rel))+'</b>'+(l.phrase?' &mdash; '+esc(l.phrase):'')):'';})
+    .linkLabel(function(l){return l.rel?('<b style="color:#ffd479">'+esc(rl(l.rel))+'</b>'+(l.phrase?' &mdash; '+esc(text(l.phrase)):'')):'';})
     .onNodeHover(showNode).onLinkHover(showLink)
     .onNodeClick(function(node){var d=160,r=1+d/Math.hypot(node.x||1,node.y||1,node.z||1);Graph.cameraPosition({x:(node.x||0)*r,y:(node.y||0)*r,z:(node.z||0)*r||d},node,1500);showNode(node);});
   // Field-graph spacing standard (shared with FinField): stronger charge
@@ -300,11 +318,11 @@ function initGraph(){
     if(renderer && scene && camera && 'xr' in renderer){
       setupVR();
     }else{
-      document.getElementById('enter-vr').textContent='VR niet beschikbaar';
+      document.getElementById('enter-vr').dataset.off='1';document.getElementById('enter-vr').textContent=text('VR niet beschikbaar');
     }
   }catch(err){
     console.warn('WebXR setup failed',err);
-    document.getElementById('enter-vr').textContent='VR niet beschikbaar';
+    document.getElementById('enter-vr').dataset.off='1';document.getElementById('enter-vr').textContent=text('VR niet beschikbaar');
   }
 }
 
@@ -312,7 +330,7 @@ function initGraph(){
 var s=document.createElement('script');
 s.src='https://unpkg.com/3d-force-graph@1.73.3/dist/3d-force-graph.min.js';
 s.onload=initGraph;
-s.onerror=function(){pp.innerHTML='&#9888; Kan 3d-force-graph niet laden van CDN';};
+s.onerror=function(){pp.textContent=text('⚠ Kan 3d-force-graph niet laden van CDN');};
 document.head.appendChild(s);
 </script>
 </body>
