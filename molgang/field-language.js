@@ -1,7 +1,7 @@
 import {terms} from './field-terms.js';
 const picker=document.querySelector('#lang');
 let locale='en';
-try{locale=new URL(location).searchParams.get('lang')||localStorage.getItem('field.language')||'en'}catch{}
+try{locale=new URL(location).searchParams.get('lang')||localStorage.getItem(location.hostname==='5mart.ml'?'5mart.lang':'field.language')||'en'}catch{}
 picker.value=locale;
 if(!picker.value)picker.value=locale='en';
 export function text(s){
@@ -27,7 +27,7 @@ export function bind(fn){
   fn(locale)
  }
  picker.addEventListener('change',()=>{
-  try{localStorage.setItem('field.language',picker.value);const url=new URL(location);url.searchParams.set('lang',picker.value);history.replaceState(null,'',url)}catch{}
+  try{localStorage.setItem(location.hostname==='5mart.ml'?'5mart.lang':'field.language',picker.value);const url=new URL(location);url.searchParams.set('lang',picker.value);history.replaceState(null,'',url)}catch{}
   update()
  });
  update()

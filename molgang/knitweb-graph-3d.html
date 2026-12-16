@@ -292,7 +292,7 @@ function onSqueezeEnd(e){
 function initGraph(){
   if(typeof ForceGraph3D==='undefined'){pp.textContent=text('⚠ 3d-force-graph niet geladen');return;}
   var el=document.getElementById('graph');
-  Graph=ForceGraph3D()(el).width(window.innerWidth).height(window.innerHeight).backgroundColor('#0e1117').graphData(DATA.plugins)
+  Graph=ForceGraph3D({showNavInfo:false})(el).width(window.innerWidth).height(window.innerHeight).backgroundColor('#0e1117').graphData(DATA.plugins)
     .nodeColor(function(n){return n.color;}).nodeVal(function(n){return n.val;}).nodeOpacity(0.95).nodeResolution(16)
     .nodeLabel(function(n){return '<b>'+esc(nm(n))+'</b>';})
     .linkColor(function(l){return l.color;}).linkOpacity(0.5).linkWidth(0.9).linkHoverPrecision(10)
